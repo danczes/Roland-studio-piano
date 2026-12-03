@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mój Roland App - Zaawansowany Projekt</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- MENU BOCZNE -->
+    <div id="side-menu" class="side-menu">
+        <div class="menu-header">
+            <span class="menu-logo">Roland Studio</span>
+            <button id="close-menu" class="close-menu-btn">✕</button>
+        </div>
+        <nav class="menu-nav">
+            <button class="menu-item active" data-view="live">
+                <span class="menu-icon">🎹</span>
+                <span class="menu-label">Live</span>
+            </button>
+            <button class="menu-item" data-view="record">
+                <span class="menu-icon">⏺</span>
+                <span class="menu-label">Record</span>
+            </button>
+        </nav>
+    </div>
+    <div id="menu-overlay" class="menu-overlay"></div>
+
+    <!-- GŁÓWNA NAWIGACJA -->
+    <nav class="top-navigation-bar">
+        <div class="nav-left">
+            <button id="menu-toggle" class="menu-toggle-btn">
+                <span class="hamburger-icon">☰</span>
+            </button>
+            <span class="app-logo">Roland Studio</span>
+            <div id="status-indicator" title="Inicjalizacja aplikacji...">
+                <span id="status-led"></span>
+            </div>
+        </div>
+
+        <div class="nav-center-workspace">
+            <div class="accidentals-toggle">
+                <button type="button" id="btn-sharp" class="toggle-btn active" data-value="sharp">♯</button>
+                <button type="button" id="btn-flat" class="toggle-btn" data-value="flat">♭</button>
+            </div>
+        </div>
+
+        <div class="nav-right">
+            <button id="btn-auth" class="info-icon-btn" title="Konto">👤</button>
+            <a href="instrukcja.html" target="_blank" class="info-icon-btn" title="Ściągawka z akordów">!</a>
+        </div>
+    </nav>
+
+    <main class="app-main-content">
+        <div id="chord-display"></div>
+
+        <div id="piano-wrapper">
+            <canvas id="notes-canvas"></canvas>
+            <div id="piano-container"></div>
+        </div>
+
+        <div class="bottom-bar">
+            <div class="recorder-controls">
+                <button id="btn-record" class="ctrl-btn record-btn" title="Nagrywaj">
+                    <span class="btn-icon">⏺</span>
+                    <span class="btn-label">Nagrywaj</span>
+                </button>
+                <button id="btn-play" class="ctrl-btn play-btn" title="Odtwórz">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-label">Odtwórz</span>
+                </button>
+                <button id="btn-stop" class="ctrl-btn stop-btn" title="Stop" style="display:none;">
+                    <span class="btn-icon">⏹</span>
+                    <span class="btn-label">Stop</span>
+                </button>
+            </div>
+
+            <div class="pedals-board">
+                <div id="pedal-soft" class="piano-pedal soft"></div>
+                <div id="pedal-sostenuto" class="piano-pedal sostenuto"></div>
+                <div id="sustain-pedal" class="piano-pedal sustain"></div>
+            </div>
+        </div>
+    </main>
+
+    <section id="recordings-section">
+    <h3>📀 Nagrane Sesje</h3>
+    
+    <!-- Przyciski narzędziowe -->
+    <div class="session-tools">
+        <button id="btn-export-all" class="ctrl-btn export-btn" title="Pobierz wszystkie sesje jako plik JSON">
+            📥 Pobierz wszystkie
+        </button>
+        <button id="btn-import-sessions" class="ctrl-btn import-btn" title="Zaimportuj sesje z pliku JSON">
+            📤 Importuj
+        </button>
+        <input type="file" id="file-input" accept=".json" style="display:none">
+    </div>
+    
+    <!-- Lista nagrań -->
+    <ul id="recordings-list"></ul>
+</section>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase_client.js"></script>
+    <script type="module" src="app.js"></script>
+</body>
+</html>

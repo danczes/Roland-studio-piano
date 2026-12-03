@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roland Studio - Instrukcja Obsługi i Ściągawka</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 40px 20px;
+            background-color: #121212;
+            color: #ffffff;
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #00ffcc;
+            border-bottom: 2px solid #23232e;
+            padding-bottom: 10px;
+            font-size: 28px;
+        }
+        h2 {
+            color: #4dadf7;
+            margin-top: 30px;
+            font-size: 20px;
+        }
+        p {
+            line-height: 1.6;
+            color: #b3b3b3;
+        }
+        .highlight {
+            color: #ff922b;
+            font-weight: bold;
+        }
+        .code-like {
+            background-color: #16161a;
+            padding: 2px 6px;
+            border-radius: 4px;
+            color: #00ffcc;
+            font-family: monospace;
+        }
+        ul {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 10px;
+            line-height: 1.5;
+            color: #b3b3b3;
+        }
+        .grid-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background-color: #1e1e24;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #3b3b4d;
+        }
+        
+        /* NOWE STYLE DLA UROZMAICONEGO PUNKTU 3 */
+        .expand-section {
+            margin: 20px 0;
+            text-align: left;
+        }
+        .expand-btn {
+            background-color: #1e1e24;
+            color: #4dadf7;
+            border: 1px solid #4dadf7;
+            padding: 10px 20px;
+            font-size: 14px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .expand-btn:hover {
+            background-color: #4dadf7;
+            color: #121212;
+            box-shadow: 0 0 12px rgba(77, 173, 247, 0.4);
+        }
+        .dictionary-content {
+            display: none;
+            margin-top: 20px;
+            background-color: #16161a;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #23232e;
+            animation: fadeIn 0.3s ease-in-out forwards;
+        }
+        .chord-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+            margin-bottom: 20px;
+        }
+        .chord-table th, .chord-table td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #23232e;
+            font-size: 14px;
+        }
+        .chord-table th {
+            background-color: #1e1e24;
+            color: #00ffcc;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+        }
+        .chord-table tr:hover {
+            background-color: #1d1d26;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .footer {
+            margin-top: 50px;
+            text-align: center;
+            font-size: 12px;
+            color: #555566;
+            border-top: 1px solid #23232e;
+            padding-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Witaj w Roland Studio</h1>
+        <p>Aplikacja służy do inteligentnej analizy akordów granych na żywo przez kontroler MIDI. Została zaprojektowana z myślą o minimalistycznym interfejsie i zaawansowanym wsparciu dla harmonii jazzowej, gospel oraz nowoczesnych układów akordowych.</p>
+
+        <h2>1. Status Połączenia (Dioda LED)</h2>
+        <p>W lewym górnym rogu ekranu znajduje się inteligentny wskaźnik statusu systemu:</p>
+        <ul>
+            <li><span class="highlight">Pomarańczowy:</span> Inicjalizacja systemu. Aplikacja przeczesuje porty w poszukiwaniu Twojego instrumentu.</li>
+            <li><span class="highlight" style="color: #00ffcc;">Błękitny (Neon):</span> Sukces! Instrument jest połączony, system jest gotowy do gry.</li>
+            <li><span class="highlight" style="color: #ff5555;">Czerwony:</span> Brak sygnału. Upewnij się, że kabel USB-MIDI jest podłączony, a instrument włączony.</li>
+        </ul>
+
+        <h2>2. Przełącznik Enharmoniczny (♯ / ♭)</h2>
+        <p>Na samym środku górnego paska znajdziesz przełącznik trybu wyświetlania znaków. Dlaczego to kluczowe?</p>
+        <p>W teorii muzyki ten sam czarny klawisz może nazywać się różnie w zależności od kontekstu (tzw. enharmonia). Przełącznik pozwala dopasować aplikację do Twojego stylu gry:</p>
+        
+        <div class="grid-info">
+            <div class="card">
+                <h3>Tryb Krzyżyków (<span class="code-like">♯</span>)</h3>
+                <p><strong>Domyślny.</strong> Mapuje czarne klawisze w górę (np. C♯, D♯, F♯). Idealny do klasycznych tonacji dur i moll, muzyki popowej i rockowej.</p>
+            </div>
+            <div class="card">
+                <h3>Tryb Bemoli (<span class="code-like">♭</span>)</h3>
+                <p>Mapuje czarne klawisze w dół (np. D♭, E♭, B♭). Niezbędny w muzyce <strong>Jazz oraz Gospel</strong>, gdzie sekcje dęte i bogata harmonia wymagają naturalnego myślenia bemolowego.</p>
+            </div>
+        </div>
+
+        <h2>3. Słowniczek Oznaczeń Akordów</h2>
+        <p>Podczas gry system na bieżąco analizuje relacje między interwałami, zamiast tylko wyrzucać surowe nuty. Poniżej znajduje się zaawansowany przewodnik harmoniczny dla dociekliwych.</p>
+        
+        <div class="expand-section">
+            <button class="expand-btn" id="toggle-dict-btn">CZYTAJ WIĘCEJ: JAK ODREADOWAĆ AKORDY I VOICINGI</button>
+            
+            <div class="dictionary-content" id="dictionary-box">
+                <h3>Podstawowe Sufiksy i Charakterystyka Brzmienia</h3>
+                <table class="chord-table">
+                    <thead>
+                        <tr>
+                            <th>Symbol</th>
+                            <th>Typ akordu</th>
+                            <th>Skład (np. od C)</th>
+                            <th>Klimat muzyczny</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><span class="code-like">maj7</span></td><td>Major 7th</td><td>C - E - G - B</td><td>Ciepły, nostalgiczny, filmowy.</td></tr>
+                        <tr><td><span class="code-like">m7</span></td><td>Minor 7th</td><td>C - E♭ - G - B♭</td><td>Głęboki, soulowy, podstawa jazzu.</td></tr>
+                        <tr><td><span class="code-like">7</span></td><td>Dominant 7th</td><td>C - E - G - B♭</td><td>Bluesowy, zadziorny, dynamiczny.</td></tr>
+                        <tr><td><span class="code-like">m7(♭5)</span></td><td>Half-dim</td><td>C - E♭ - G♭ - B♭</td><td>Mroczny, napięty, jazzowy (tzw. m7b5).</td></tr>
+                        <tr><td><span class="code-like">dim7</span></td><td>Diminished</td><td>C - E♭ - G♭ - A</td><td>Symetryczny, zawieszony, dramatyczny.</td></tr>
+                        <tr><td><span class="code-like">6</span></td><td>6th chord</td><td>C - E - G - A</td><td>Elegancki, retro finisz w stylu Swing.</td></tr>
+                    </tbody>
+                </table>
+
+                <h3>Zaawansowana Analiza Harmoniczna</h3>
+                <p>Roland Studio korzysta z inteligentnego silnika analizy interwałowej. Oto co dzieje się „pod maską” Twoich voicingów:</p>
+                <ul>
+                    <li><strong>Voicingi typu "Shell":</strong> Nasz algorytm rozpoznaje układy, w których wycinamy zbędne dźwięki (jak kwinta). To technika używana przez pianistów jazzowych, aby zostawić miejsce w paśmie dla basu i wokalisty.</li>
+                    <li><strong>Inwersje (Przewroty):</strong> System nie patrzy tylko na najniższy dźwięk. Analizuje cały zestaw nut, więc jeśli zagrasz akord w przewrocie (np. Cmaj7 z E w basie), aplikacja inteligentnie rozpozna to jako <span class="code-like">Cmaj7/E</span>.</li>
+                    <li><strong>Filtry "No-Voicings":</strong> 
+                        <ul>
+                            <li><span class="code-like">(no5)</span> – <strong>Brak kwinty:</strong> Kwinta czysta często zagęszcza brzmienie bez dodawania wartości harmonicznej. Jej usunięcie sprawia, że akord brzmi "nowocześnie i czysto".</li>
+                            <li><span class="code-like">(no3)</span> – <strong>Brak tercji:</strong> Klucz do nowoczesnego jazzu i gospel. Pozbawienie akordu tercji usuwa z niego "dur/moll", nadając mu mistyczny, otwarty charakter.</li>
+                        </ul>
+                    </li>
+                </ul>
+
+                <h3>Dlaczego to rozwiązuje problemy?</h3>
+                <p>W tradycyjnych aplikacjach zagranie układu <span class="code-like">C - G - A</span> kończy się błędem lub brakiem nazwy. Roland Studio używa logiki <strong>matematyki interwałowej</strong> – rozpoznaje, że brak tercji (E) przy dodanej sekście (A) to w rzeczywistości układ <span class="code-like">C6(no3)</span>. Dzięki temu Twój zapis akordowy zawsze pozostaje czytelny i profesjonalny, niezależnie od tego, jak bardzo eksperymentalnie ułożysz palce na klawiaturze.</p>
+            </div>
+        </div>
+
+        <h2>4. Wizualizacja Pedałów</h2>
+        <p>Dolny panel reaguje w czasie rzeczywistym na Twoje nogi. Prawy pedał (<span class="highlight">Sustain</span>) po wciśnięciu podświetla się na niebiesko, sygnalizując przedłużenie dźwięku. Pozostałe dwa pedały (Soft i Sostenuto) odwzorowują pełną mechanikę klasycznego fortepianu koncertowego:</p>
+        <ul>
+            <li><strong>Soft Pedal (Una Corda):</strong> Lewy pedał, tradycyjnie wyciszający i zmiękczający barwę instrumentu.</li>
+            <li><strong>Sostenuto Pedal:</strong> Środkowy pedał, przedłużający tylko te dźwięki, które były wciśnięte w ułamku sekundy przed jego aktywacją.</li>
+            <li><strong>Sustain Pedal (Damper):</strong> Prawy pedał, zdejmujący tłumiki ze wszystkich strun, tworzący przestrzeń i pełne wybrzmiewanie.</li>
+        </ul>
+
+        <div class="footer">
+            Roland Studio App &copy; 2026. Zaprojektowane dla profesjonalnych klawiszowców.
+        </div>
+    </div>
+
+    <script>
+        const btn = document.getElementById('toggle-dict-btn');
+        const box = document.getElementById('dictionary-box');
+
+        btn.addEventListener('click', () => {
+            if (box.style.display === 'block') {
+                box.style.display = 'none';
+                btn.innerText = 'CZYTAJ WIĘCEJ: JAK ODREADOWAĆ AKORDY';
+            } else {
+                box.style.display = 'block';
+                btn.innerText = 'UKRYJ PRZEWODNIK HARMONICZNY';
+                box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        });
+    </script>
+</body>
+</html>

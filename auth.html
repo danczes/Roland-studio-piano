@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logowanie — Roland Studio</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: #0d0d11;
+            color: #f1f1f5;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 400px;
+            background: #16161c;
+            border: 1px solid #262632;
+            border-radius: 14px;
+            padding: 28px 24px;
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+        }
+        .auth-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+        }
+        .auth-logo {
+            font-weight: 700;
+            font-size: 16px;
+            color: #ffd700;
+            letter-spacing: 0.4px;
+        }
+        .back-link {
+            color: #9aa0b4;
+            text-decoration: none;
+            font-size: 13px;
+        }
+        .back-link:hover { color: #fff; }
+        h1 {
+            margin: 0 0 6px;
+            font-size: 22px;
+        }
+        .subtitle {
+            margin: 0 0 20px;
+            font-size: 13px;
+            color: #9aa0b4;
+            line-height: 1.45;
+        }
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+        .tab-btn {
+            padding: 9px 12px;
+            border-radius: 8px;
+            border: 1px solid #2a2a38;
+            background: #101016;
+            color: #a0a6ba;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .tab-btn.active {
+            background: #1e293b;
+            border-color: #00d2ff;
+            color: #fff;
+        }
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        label {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            color: #c5c9d6;
+        }
+        input {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid #2b2b3a;
+            background: #0c0c10;
+            color: #fff;
+            font-size: 14px;
+        }
+        input:focus {
+            outline: none;
+            border-color: #00d2ff;
+        }
+        .submit-btn {
+            margin-top: 4px;
+            padding: 11px 16px;
+            border-radius: 8px;
+            border: none;
+            background: #00d2ff;
+            color: #05080d;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .submit-btn:hover { filter: brightness(1.08); }
+        .submit-btn:disabled { opacity: 0.55; cursor: default; }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 16px 0 12px;
+            color: #7c8298;
+            font-size: 12px;
+        }
+        .divider::before,
+        .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #262632;
+        }
+        .google-btn {
+            width: 100%;
+            padding: 10px 16px;
+            border-radius: 8px;
+            border: 1px solid #353646;
+            background: #ffffff;
+            color: #111318;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        .google-btn:hover { filter: brightness(0.95); }
+        .google-btn:disabled { opacity: 0.55; cursor: default; }
+        .logout-btn {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #ff6b6b;
+            background: transparent;
+            color: #ff6b6b;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .logout-btn:hover {
+            background: #ff6b6b;
+            color: #fff;
+        }
+        .msg {
+            margin-top: 14px;
+            font-size: 13px;
+            line-height: 1.45;
+            min-height: 18px;
+        }
+        .msg.error { color: #ff7b7b; }
+        .msg.ok { color: #4ade80; }
+        .session-box {
+            background: #101016;
+            border: 1px solid #262632;
+            border-radius: 10px;
+            padding: 14px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            color: #cfd3e0;
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <div class="auth-top">
+            <span class="auth-logo">ROLAND STUDIO</span>
+            <a class="back-link" href="index.html">← Wróć do studia</a>
+        </div>
+
+        <div id="logged-in-panel" style="display:none;">
+            <h1>Jesteś zalogowany</h1>
+            <div class="session-box" id="user-info"></div>
+            <button type="button" class="submit-btn" id="btn-go-app">Przejdź do studia</button>
+            <button type="button" class="logout-btn" id="btn-logout">Wyloguj się</button>
+        </div>
+
+        <div id="auth-form-panel">
+            <h1 id="auth-title">Zaloguj się</h1>
+            <p class="subtitle" id="auth-subtitle">Zaloguj się na swoje konto, aby synchronizować sesje i nuty w chmurze.</p>
+
+            <div class="tabs">
+                <button type="button" class="tab-btn active" id="tab-login">Logowanie</button>
+                <button type="button" class="tab-btn" id="tab-register">Rejestracja</button>
+            </div>
+
+            <form id="auth-form">
+                <label>
+                    E-mail
+                    <input type="email" id="email" required autocomplete="email" placeholder="twoj@email.pl">
+                </label>
+                <label>
+                    Hasło
+                    <input type="password" id="password" required minlength="6" autocomplete="current-password" placeholder="Minimum 6 znaków">
+                </label>
+                <button type="submit" class="submit-btn" id="btn-submit">Zaloguj się</button>
+            </form>
+
+            <div class="divider">lub</div>
+
+            <button type="button" class="google-btn" id="btn-google">
+                <span>G</span>
+                <span>Kontynuuj z Google</span>
+            </button>
+        </div>
+
+        <div class="msg" id="auth-msg"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="supabase_client.js"></script>
+    <script>
+        const sb = window.supabaseClient;
+        let mode = 'login'; // 'login' | 'register'
+
+        const formPanel = document.getElementById('auth-form-panel');
+        const loggedPanel = document.getElementById('logged-in-panel');
+        const userInfo = document.getElementById('user-info');
+        const titleEl = document.getElementById('auth-title');
+        const subtitleEl = document.getElementById('auth-subtitle');
+        const tabLogin = document.getElementById('tab-login');
+        const tabRegister = document.getElementById('tab-register');
+        const form = document.getElementById('auth-form');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const submitBtn = document.getElementById('btn-submit');
+        const googleBtn = document.getElementById('btn-google');
+        const msgEl = document.getElementById('auth-msg');
+
+        function setMsg(text, type = '') {
+            msgEl.textContent = text;
+            msgEl.className = 'msg' + (type ? ' ' + type : '');
+        }
+
+        function setBusy(busy) {
+            submitBtn.disabled = busy;
+            googleBtn.disabled = busy;
+        }
+
+        function setMode(nextMode) {
+            mode = nextMode;
+            const isLogin = mode === 'login';
+            tabLogin.classList.toggle('active', isLogin);
+            tabRegister.classList.toggle('active', !isLogin);
+            titleEl.textContent = isLogin ? 'Zaloguj się' : 'Utwórz konto';
+            subtitleEl.textContent = isLogin
+                ? 'Zaloguj się na swoje konto, aby synchronizować sesje i nuty w chmurze.'
+                : 'Zarejestruj nowe konto e-mail i hasło.';
+            submitBtn.textContent = isLogin ? 'Zaloguj się' : 'Zarejestruj się';
+            passwordInput.autocomplete = isLogin ? 'current-password' : 'new-password';
+            setMsg('');
+        }
+
+        function getRedirectUrl() {
+            const url = new URL('index.html', window.location.href);
+            return url.toString();
+        }
+
+        tabLogin.addEventListener('click', () => setMode('login'));
+        tabRegister.addEventListener('click', () => setMode('register'));
+
+        async function checkCurrentSession() {
+            if (!sb) {
+                setMsg('Brak window.supabaseClient — sprawdź supabase_client.js.', 'error');
+                return;
+            }
+            const { data: { session }, error } = await sb.auth.getSession();
+            if (error) {
+                setMsg(error.message || 'Błąd odczytu sesji.', 'error');
+                return;
+            }
+            if (session?.user) {
+                formPanel.style.display = 'none';
+                loggedPanel.style.display = 'block';
+                userInfo.textContent = `Konto: ${session.user.email}`;
+            } else {
+                formPanel.style.display = 'block';
+                loggedPanel.style.display = 'none';
+            }
+        }
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!sb) return;
+
+            const email = emailInput.value.trim();
+            const password = passwordInput.value;
+            setBusy(true);
+            setMsg('');
+
+            try {
+                if (mode === 'login') {
+                    const { error } = await sb.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    setMsg('Zalogowano pomyślnie. Przekierowuję...', 'ok');
+                    window.location.href = getRedirectUrl();
+                } else {
+                    const { data, error } = await sb.auth.signUp({
+                        email,
+                        password,
+                        options: { emailRedirectTo: getRedirectUrl() }
+                    });
+                    if (error) throw error;
+                    if (data.session) {
+                        setMsg('Konto utworzone i zalogowane. Przekierowuję...', 'ok');
+                        window.location.href = getRedirectUrl();
+                    } else {
+                        setMsg('Konto utworzone. Sprawdź skrzynkę e-mail (jeśli włączono potwierdzenie adresu), a potem zaloguj się.', 'ok');
+                    }
+                }
+            } catch (err) {
+                setMsg(err.message || 'Wystąpił błąd uwierzytelniania.', 'error');
+            } finally {
+                setBusy(false);
+            }
+        });
+
+        googleBtn.addEventListener('click', async () => {
+            if (!sb) {
+                setMsg('Brak window.supabaseClient — sprawdź supabase_client.js.', 'error');
+                return;
+            }
+            setBusy(true);
+            setMsg('');
+
+            try {
+                const { error } = await sb.auth.signInWithOAuth({
+                    provider: 'google',
+                    options: { redirectTo: getRedirectUrl() }
+                });
+                if (error) throw error;
+            } catch (err) {
+                setMsg(err.message || 'Nie udało się uruchomić logowania przez Google.', 'error');
+                setBusy(false);
+            }
+        });
+
+        document.getElementById('btn-go-app').addEventListener('click', () => {
+            window.location.href = getRedirectUrl();
+        });
+
+        document.getElementById('btn-logout').addEventListener('click', async () => {
+            if (!sb) return;
+            setBusy(true);
+            await sb.auth.signOut();
+            setBusy(false);
+            setMsg('Wylogowano.', 'ok');
+            await checkCurrentSession();
+        });
+
+        if (sb?.auth?.onAuthStateChange) {
+            sb.auth.onAuthStateChange((_event, session) => {
+                if (session?.user) {
+                    formPanel.style.display = 'none';
+                    loggedPanel.style.display = 'block';
+                    userInfo.textContent = `Konto: ${session.user.email}`;
+                } else {
+                    formPanel.style.display = 'block';
+                    loggedPanel.style.display = 'none';
+                }
+            });
+        }
+
+        checkCurrentSession();
+    </script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+export const FALL_SPEED = 3;
+export const FALL_ZONE_HEIGHT = 640;
+export const OVERLAP = 56;
+const NOTE_OFFSET_X = -1;
+
+export class Visualizer {
+    constructor(canvasId, pianoContainerId) {
+        this.canvas = document.getElementById(canvasId);
+        this.ctx = this.canvas.getContext('2d');
+        this.piano = document.getElementById(pianoContainerId);
+        this.activeFallingNotes = [];
+        this.upcomingNotes = [];
+        this.keyMap = {};
+        this.fallZoneHeight = FALL_ZONE_HEIGHT;
+        this.overlap = OVERLAP;
+        this.speed = FALL_SPEED;
+        this.paused = false;
+        this.isPlaybackMode = false;  // ← ZMIEŃ NAZWA NA isPlaybackMode
+        this.noteColor = '#00d2ff';
+
+        requestAnimationFrame(() => requestAnimationFrame(() => this.resize()));
+        window.addEventListener('resize', () => this.resize());
+    }
+
+    // Ustawianie trybu odtwarzania
+    setPlaybackMode(playing) {
+        this.isPlaybackMode = playing;
+        if (!playing) {
+            this.clear();  // Wyczyść duszki gdy kończymy odtwarzanie
+        }
+    }
+
+    resize() {
+        if (!this.piano) return;
+        const pianoRect = this.piano.getBoundingClientRect();
+
+        this.canvas.width = pianoRect.width;
+        this.canvas.height = this.fallZoneHeight + this.overlap;
+
+        this.canvas.style.position = 'absolute';
+        this.canvas.style.top = `-${this.fallZoneHeight}px`;
+        this.canvas.style.left = '0';
+        this.canvas.style.width = pianoRect.width + 'px';
+        this.canvas.style.height = (this.fallZoneHeight + this.overlap) + 'px';
+        this.canvas.style.pointerEvents = 'none';
+        this.canvas.style.zIndex = '10';
+        
+        this.keyMap = {};
+        const keys = this.piano.querySelectorAll('[data-note]');
+        keys.forEach(key => {
+            const keyRect = key.getBoundingClientRect();
+            this.keyMap[key.dataset.note] = {
+                x: keyRect.left - pianoRect.left,
+                width: keyRect.width
+            };
+        });
+    }
+
+    getHitLine() {
+        return this.fallZoneHeight + this.overlap;
+    }
+
+    queueUpcomingNote(note, durationMs, eventId) {
+        // Tylko podczas odtwarzania
+        if (!this.isPlaybackMode) return;
+        
+        const keyData = this.keyMap[note];
+        if (!keyData) return;
+
+        const durationPx = (durationMs / 1000) * this.speed * 60;
+        const hitLine = this.getHitLine();
+
+        this.upcomingNotes.push({
+            note, eventId,
+            ...keyData,
+            x: keyData.x + NOTE_OFFSET_X,
+            y: 0,
+            height: durationPx
+        });
+    }
+
+    addFallingNote(note) {
+    if (!this.isPlaybackMode) return;
+
+    const keyData = this.keyMap[note];
+    if (!keyData) return;
+
+    const hitLine = this.getHitLine(); // ← dodane
+
+    this.activeFallingNotes.push({
+        note,
+        x: keyData.x + NOTE_OFFSET_X,
+        width: keyData.width,
+        top: hitLine,   // ← było 0
+        bottom: hitLine, // ← było 0
+        active: true
+    });
+}
+
+    addFallingNoteWithDuration(note, durationMs, eventId) {
+        // Tylko podczas odtwarzania
+        if (!this.isPlaybackMode) return;
+        
+        const keyData = this.keyMap[note];
+        if (!keyData) return;
+
+        const ghost = this.upcomingNotes.find(n => n.eventId === eventId);
+        const durationPx = (durationMs / 1000) * this.speed * 60;
+
+        const bottomStart = ghost ? ghost.y : this.getHitLine();
+        const topStart = bottomStart - durationPx;
+
+        this.activeFallingNotes.push({
+            note, eventId,
+            x: keyData.x + NOTE_OFFSET_X,
+            width: keyData.width,
+            top: topStart,
+            bottom: bottomStart,
+            active: false
+        });
+
+        this.upcomingNotes = this.upcomingNotes.filter(n => n.eventId !== eventId);
+    }
+
+    finalizeNote(note) {
+        const n = [...this.activeFallingNotes].reverse().find(n => n.note === note && n.active);
+        if (n) n.active = false;
+    }
+
+    clear() {
+        this.activeFallingNotes = [];
+        this.upcomingNotes = [];
+    }
+
+    drawNotes() {
+        const hitLine = this.getHitLine();
+
+        this.upcomingNotes.forEach(n => {
+            const drawTop = Math.max(0, n.y - n.height);
+            const drawBottom = Math.min(n.y, hitLine);
+            const h = drawBottom - drawTop;
+            if (h > 0) {
+                this.ctx.fillStyle = this.noteColor;
+                this.ctx.globalAlpha = 0.35;
+                this.ctx.shadowColor = 'rgba(0,210,255,0.3)';
+                this.ctx.shadowBlur = 8;
+                this.ctx.beginPath();
+                this.ctx.roundRect(n.x + 1, drawTop, n.width - 2, h, 3);
+                this.ctx.fill();
+                this.ctx.shadowBlur = 0;
+                this.ctx.globalAlpha = 1.0;
+            }
+        });
+
+        this.activeFallingNotes.forEach(n => {
+            const drawTop = Math.max(0, n.top);
+            const drawBottom = Math.min(n.bottom, hitLine);
+            const h = drawBottom - drawTop;
+            if (h > 0) {
+                this.ctx.fillStyle = this.noteColor;
+                this.ctx.shadowColor = 'rgba(0,210,255,0.6)';
+                this.ctx.shadowBlur = 10;
+                this.ctx.beginPath();
+                this.ctx.roundRect(n.x + 1, drawTop, n.width - 2, h, 3);
+                this.ctx.fill();
+                this.ctx.shadowBlur = 0;
+            }
+        });
+    }
+
+    update() {
+        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+        const hitLine = this.getHitLine();
+
+        if (this.paused) {
+            this.drawNotes();
+            return;
+        }
+
+        this.upcomingNotes.forEach(n => {
+            n.y += this.speed;
+        });
+        this.upcomingNotes = this.upcomingNotes.filter(n => n.y - n.height < hitLine);
+
+        this.activeFallingNotes.forEach(n => {
+            n.bottom += this.speed;
+            if (!n.active) {
+                n.top += this.speed;
+            }
+        });
+        this.activeFallingNotes = this.activeFallingNotes.filter(n => n.top < hitLine);
+
+        this.drawNotes();
+    }
+}
