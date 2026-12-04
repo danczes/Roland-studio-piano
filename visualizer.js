@@ -15,8 +15,9 @@ export class Visualizer {
         this.overlap = OVERLAP;
         this.speed = FALL_SPEED;
         this.paused = false;
-        this.isPlaybackMode = false;  // ← ZMIEŃ NAZWA NA isPlaybackMode
+        this.isPlaybackMode = false;
         this.noteColor = '#00d2ff';
+        this.lastTime = 0;  // ← NOWE: do liczenia ruchu z czasu
 
         requestAnimationFrame(() => requestAnimationFrame(() => this.resize()));
         window.addEventListener('resize', () => this.resize());
@@ -44,7 +45,7 @@ export class Visualizer {
         this.canvas.style.height = (this.fallZoneHeight + this.overlap) + 'px';
         this.canvas.style.pointerEvents = 'none';
         this.canvas.style.zIndex = '10';
-        
+
         this.keyMap = {};
         const keys = this.piano.querySelectorAll('[data-note]');
         keys.forEach(key => {
@@ -63,7 +64,7 @@ export class Visualizer {
     queueUpcomingNote(note, durationMs, eventId) {
         // Tylko podczas odtwarzania
         if (!this.isPlaybackMode) return;
-        
+
         const keyData = this.keyMap[note];
         if (!keyData) return;
 
@@ -80,27 +81,27 @@ export class Visualizer {
     }
 
     addFallingNote(note) {
-    if (!this.isPlaybackMode) return;
+        if (!this.isPlaybackMode) return;
 
-    const keyData = this.keyMap[note];
-    if (!keyData) return;
+        const keyData = this.keyMap[note];
+        if (!keyData) return;
 
-    const hitLine = this.getHitLine(); // ← dodane
+        const hitLine = this.getHitLine();
 
-    this.activeFallingNotes.push({
-        note,
-        x: keyData.x + NOTE_OFFSET_X,
-        width: keyData.width,
-        top: hitLine,   // ← było 0
-        bottom: hitLine, // ← było 0
-        active: true
-    });
-}
+        this.activeFallingNotes.push({
+            note,
+            x: keyData.x + NOTE_OFFSET_X,
+            width: keyData.width,
+            top: hitLine,
+            bottom: hitLine,
+            active: true
+        });
+    }
 
     addFallingNoteWithDuration(note, durationMs, eventId) {
         // Tylko podczas odtwarzania
         if (!this.isPlaybackMode) return;
-        
+
         const keyData = this.keyMap[note];
         if (!keyData) return;
 
@@ -168,7 +169,12 @@ export class Visualizer {
         });
     }
 
-    update() {
+    // ← ZMIENIONE: ruch zależny od czasu (taki sam na 60, 90 i 120 Hz)
+    update(now = performance.now()) {
+        const dt = this.lastTime ? Math.min(now - this.lastTime, 50) : 1000 / 60;
+        this.lastTime = now;
+        const step = this.speed * (dt / (1000 / 60));  // = this.speed przy 60 FPS
+
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         const hitLine = this.getHitLine();
 
@@ -178,14 +184,14 @@ export class Visualizer {
         }
 
         this.upcomingNotes.forEach(n => {
-            n.y += this.speed;
+            n.y += step;
         });
         this.upcomingNotes = this.upcomingNotes.filter(n => n.y - n.height < hitLine);
 
         this.activeFallingNotes.forEach(n => {
-            n.bottom += this.speed;
+            n.bottom += step;
             if (!n.active) {
-                n.top += this.speed;
+                n.top += step;
             }
         });
         this.activeFallingNotes = this.activeFallingNotes.filter(n => n.top < hitLine);
