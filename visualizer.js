@@ -14,6 +14,7 @@ export class Visualizer {
         this.fallZoneHeight = FALL_ZONE_HEIGHT;
         this.overlap = OVERLAP;
         this.speed = FALL_SPEED;
+        this.timeScale = 1;   // mnożnik tempa odtwarzania (1 = normalnie)
         this.paused = false;
         this.isPlaybackMode = false;
         this.noteColor = '#00d2ff';
@@ -173,7 +174,7 @@ export class Visualizer {
     update(now = performance.now()) {
         const dt = this.lastTime ? Math.min(now - this.lastTime, 50) : 1000 / 60;
         this.lastTime = now;
-        const step = this.speed * (dt / (1000 / 60));  // = this.speed przy 60 FPS
+        const step = this.speed * this.timeScale * (dt / (1000 / 60));  // = this.speed przy 60 FPS i timeScale = 1
 
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         const hitLine = this.getHitLine();
