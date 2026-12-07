@@ -117,6 +117,7 @@ let playbackRAF = null;
 let playbackElapsedAtPause = 0;
 let playbackStartTime = 0;
 let playbackEvents = [];
+let playbackRate = 1;   // tempo odtwarzania (1 = normalnie)
 
 // stan trybu pełnoekranowego (patrz sekcja PEŁNY EKRAN)
 let fsPhase = null;               // null | ready | count | play | done
@@ -124,6 +125,15 @@ let fsSession = null;
 let fsUseSampler = false;
 let fsSoundSwapped = false;
 let fsStartingPlayback = false;
+
+const FS_OPTS_KEY = 'piano_fs_opts';
+let fsRate = 1;   // tempo odtwarzania
+let fsFall = 1;   // prędkość spadania nut
+try {
+    const o = JSON.parse(localStorage.getItem(FS_OPTS_KEY)) || {};
+    if ([1, 0.75, 0.5, 0.25].includes(o.rate)) fsRate = o.rate;
+    if ([1, 0.75, 0.5].includes(o.fall)) fsFall = o.fall;
+} catch (e) {}
 
 const btnRecord = document.getElementById('btn-record');
 const btnPlay   = document.getElementById('btn-play');
@@ -285,13 +295,14 @@ function getPreviewTime() {
 }
 
 function startPlaybackLoop(events, startElapsed = 0, startDelay = 0) {
-    const startTime = performance.now() - startElapsed + startDelay;
+    const rate = playbackRate;
+    const startTime = performance.now() - startElapsed / rate + startDelay / rate;
     playbackStartTime = startTime;
 
     let lastSustainState = false;
 
     function frame() {
-        const elapsed = performance.now() - startTime;
+        const elapsed = (performance.now() - startTime) * rate;
         updateSeekUI(elapsed);
         events.forEach(event => {
             const previewTime = getPreviewTime();
@@ -401,7 +412,7 @@ function playBack(events) {
 btnPlay.addEventListener('click', () => {
     if (playbackState === 'playing') {
         cancelAnimationFrame(playbackRAF);
-        playbackElapsedAtPause = performance.now() - playbackStartTime;
+        playbackElapsedAtPause = (performance.now() - playbackStartTime) * playbackRate;
         visualizer.paused = true;
         midiManager.resetSustain();
         // zatrzymaj dźwięki przy pauzie
@@ -799,6 +810,8 @@ body.fs-mode #fs-controls { display: flex; }
 #fs-overlay .fs-hint { font-size: 14px; color: #bbb; max-width: 480px; line-height: 1.5; }
 #fs-overlay .fs-opt { font-size: 14px; color: #ddd; display: flex; align-items: center; gap: 8px; cursor: pointer; }
 #fs-overlay .fs-btns { display: flex; gap: 12px; }
+#fs-overlay .fs-select { background: #0d0d11; color: #00d2ff; border: 1px solid #00d2ff;
+    border-radius: 6px; padding: 6px 10px; font-size: 14px; font-family: inherit; cursor: pointer; }
 `;
 document.head.appendChild(fsStyle);
 
@@ -815,6 +828,21 @@ fsOverlay.innerHTML = `
     <div class="fs-ready-only fs-title" id="fs-title"></div>
     <div class="fs-ready-only fs-hint">Włącz nagrywanie ekranu, potem kliknij Start (lub naciśnij Spację). Sesja rusza od razu po kliknięciu. Podczas odtwarzania ruszenie myszką pokazuje przyciski.</div>
     <label class="fs-ready-only fs-opt" id="fs-opt"><input type="checkbox" id="fs-sampler"> Dźwięk z aplikacji (zamiast z pianina)</label>
+    <label class="fs-ready-only fs-opt">Tempo odtwarzania
+        <select id="fs-rate" class="fs-select">
+            <option value="1">1× (normalne)</option>
+            <option value="0.75">0,75×</option>
+            <option value="0.5">0,5×</option>
+            <option value="0.25">0,25×</option>
+        </select>
+    </label>
+    <label class="fs-ready-only fs-opt">Prędkość spadania nut
+        <select id="fs-fall" class="fs-select">
+            <option value="1">1× (normalna)</option>
+            <option value="0.75">0,75×</option>
+            <option value="0.5">0,5×</option>
+        </select>
+    </label>
     <div class="fs-ready-only fs-btns">
         <button data-a="start">▶ Start</button>
         <button data-a="exit">✕ Zamknij</button>
@@ -844,6 +872,9 @@ function fsRestoreSound() {
 function fsPlay() {
     if (!fsSession) return;
     if (fsUseSampler && midiManager.isOnline) { fsSoundSwapped = true; midiManager.isOnline = false; }
+    playbackRate = fsRate;
+    visualizer.timeScale = fsRate;
+    visualizer.speed = FALL_SPEED * fsFall;
     fsStartingPlayback = true;
     try { playBack(fsSession.events); } finally { fsStartingPlayback = false; }
     fsPhase = 'play';
@@ -853,7 +884,12 @@ function fsPlay() {
 function fsCountdown() {
     clearInterval(fsTimer);
     clearTimeout(fsHideTimer);
-    if (fsOverlay.dataset.mode === 'ready') fsUseSampler = fsOverlay.querySelector('#fs-sampler').checked;
+    if (fsOverlay.dataset.mode === 'ready') {
+        fsUseSampler = fsOverlay.querySelector('#fs-sampler').checked;
+        fsRate = Number(fsOverlay.querySelector('#fs-rate').value) || 1;
+        fsFall = Number(fsOverlay.querySelector('#fs-fall').value) || 1;
+        try { localStorage.setItem(FS_OPTS_KEY, JSON.stringify({ rate: fsRate, fall: fsFall })); } catch (e) {}
+    }
     fsPhase = 'count';
     if (playbackState) stopPlayback();
     fsRestoreSound();
@@ -892,6 +928,9 @@ function exitFullscreenMode() {
     fsRestoreSound();
     fsSession = null;
     visualizer.fallZoneHeight = FALL_ZONE_HEIGHT;
+    playbackRate = 1;
+    visualizer.timeScale = 1;
+    visualizer.speed = FALL_SPEED;
     visualizer.resize();
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
@@ -909,6 +948,8 @@ window.fullscreenSession = async (id) => {
     fsOverlay.querySelector('#fs-title').textContent = '⛶ ' + (s.name || 'Sesja');
     fsOverlay.querySelector('#fs-opt').style.display = midiManager.isOnline ? '' : 'none';
     fsOverlay.querySelector('#fs-sampler').checked = false;
+    fsOverlay.querySelector('#fs-rate').value = String(fsRate);
+    fsOverlay.querySelector('#fs-fall').value = String(fsFall);
     fsOverlay.dataset.mode = 'ready';
     try { await document.documentElement.requestFullscreen(); } catch (e) { /* tryb bez prawdziwego pełnego ekranu */ }
     applyFsLayout();
@@ -1054,5 +1095,4 @@ pianoView.updateLabelsSign("sharp");
 updateAccidentalButtons();
 updateAnalysis();
 window.renderRecordings();
-
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
