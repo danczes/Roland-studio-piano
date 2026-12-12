@@ -1,5 +1,9 @@
 import { PianoSampler } from './piano_sampler.js';
 
+// porty, które telefon zgłasza sam, bez pianina
+const IGNORED_PORTS = /^\s*MS-\d+/i;
+const isRealPort = p => p.state === 'connected' && !IGNORED_PORTS.test(p.name || '');
+
 export class MidiManager {
     constructor(onNoteOn, onNoteOff, onSustainChange) {
         this.onNoteOn = onNoteOn;
@@ -64,7 +68,7 @@ export class MidiManager {
     }
 
     refreshInputs(midiAccess) {
-        const inputs = [...midiAccess.inputs.values()].filter(i => i.state === 'connected');
+        const inputs = [...midiAccess.inputs.values()].filter(isRealPort);
         inputs.forEach(i => i.onmidimessage = m => this.handleMidiMessage(m));
         this.isOnline = inputs.length > 0;
         this.showStatus(this.isOnline
@@ -97,7 +101,7 @@ export class MidiManager {
 
         if (this.isOnline && this.outputs) {
             // Roland sam obsługuje pedał, gdy dostanie CC 64
-            for (let output of this.outputs.values()) {
+            for (let output of [...this.outputs.values()].filter(isRealPort)) {
                 output.send([type, note, velocity]);
             }
         } else {
