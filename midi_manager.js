@@ -18,9 +18,10 @@ export class MidiManager {
 
         this.init();
     }
+
     setInstrument(id) {
-    return this.sampler.setInstrument(id);
-}
+        return this.sampler.setInstrument(id);
+    }
 
     startNoteAudio(note, velocity) {
         this.sampler.noteOn(note, velocity);
@@ -46,6 +47,7 @@ export class MidiManager {
     }
 
     init() {
+        this.showStatus("Nie wykryto urządzeń."); // na start: niepołączony
         if (navigator.requestMIDIAccess) {
             navigator.requestMIDIAccess()
                 .then(midiAccess => this.setupMidi(midiAccess),
@@ -57,20 +59,17 @@ export class MidiManager {
 
     setupMidi(midiAccess) {
         this.outputs = midiAccess.outputs;
-        const inputs = midiAccess.inputs.values();
-        let hasInputs = false;
+        midiAccess.onstatechange = () => this.refreshInputs(midiAccess); // kabel wpięty/wypięty
+        this.refreshInputs(midiAccess);
+    }
 
-        for (let input of inputs) {
-            input.onmidimessage = (message) => this.handleMidiMessage(message);
-            this.showStatus(`Połączono z: ${input.name}`);
-            hasInputs = true;
-        }
-
-        if (hasInputs) {
-            this.isOnline = true;
-        } else {
-            this.showStatus("Nie wykryto urządzeń. Podłącz Rolanda.");
-        }
+    refreshInputs(midiAccess) {
+        const inputs = [...midiAccess.inputs.values()].filter(i => i.state === 'connected');
+        inputs.forEach(i => i.onmidimessage = m => this.handleMidiMessage(m));
+        this.isOnline = inputs.length > 0;
+        this.showStatus(this.isOnline
+            ? `Połączono z: ${inputs.map(i => i.name).join(', ')}`
+            : "Nie wykryto urządzeń. Podłącz Rolanda.");
     }
 
     handleMidiMessage(message) {
@@ -112,10 +111,12 @@ export class MidiManager {
 
     showStatus(text) {
         const led = document.getElementById('status-led');
-        if (led) {
-            led.className = '';
-            if (text.includes("Połączono")) led.classList.add('connected');
-            else if (text.includes("Nie wykryto")) led.classList.add('disconnected');
+        if (led) led.className = text.startsWith("Połączono") ? 'connected' : 'disconnected';
+
+        const box = document.getElementById('status-indicator');
+        if (box) {
+            box.title = text;
+            box.onclick = () => alert(text); // na telefonie: stuknij lampkę
         }
     }
 }
