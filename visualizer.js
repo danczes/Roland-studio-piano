@@ -2,6 +2,8 @@ export const FALL_SPEED = 3;
 export const FALL_ZONE_HEIGHT = 640;
 export const OVERLAP = 56;
 const NOTE_OFFSET_X = -1;
+// screen.* nie zależy od ustawionego viewportu
+const IS_PHONE = Math.min(screen.width, screen.height) < 600;
 
 export class Visualizer {
     constructor(canvasId, pianoContainerId) {
@@ -32,8 +34,28 @@ export class Visualizer {
         }
     }
 
+    // telefon: klawiatura ma się zmieścić pod górnym paskiem, reszta to strefa nut
+    fitPhone() {
+        if (!IS_PHONE) return;
+        const wrapper = this.piano.parentElement;
+        const main = this.piano.closest('.app-main-content');
+
+        if (document.body.classList.contains('fs-mode')) {   // pełny ekran ma własny układ
+            wrapper.style.removeProperty('margin-top');
+            main.style.removeProperty('margin-top');
+            return;
+        }
+
+        const TOP_BAR = 50;
+        const pianoHeight = this.piano.getBoundingClientRect().height;
+        this.fallZoneHeight = Math.max(100, Math.floor(window.innerHeight - TOP_BAR - pianoHeight));
+        main.style.marginTop = TOP_BAR + 'px';
+        wrapper.style.setProperty('margin-top', this.fallZoneHeight + 'px', 'important');
+    }
+
     resize() {
         if (!this.piano) return;
+        this.fitPhone();
         const pianoRect = this.piano.getBoundingClientRect();
 
         this.canvas.width = pianoRect.width;
@@ -70,7 +92,6 @@ export class Visualizer {
         if (!keyData) return;
 
         const durationPx = (durationMs / 1000) * this.speed * 60;
-        const hitLine = this.getHitLine();
 
         this.upcomingNotes.push({
             note, eventId,
