@@ -7,8 +7,14 @@
       // tylko telefony: pokaż całą klawiaturę w pomniejszeniu
       if (Math.min(screen.width, screen.height) < 600) {
         document.querySelector('meta[name="viewport"]').content = 'width=1460';
+        // na telefonie bez prawdziwego pełnego ekranu (psuje pomniejszenie)
+        document.documentElement.requestFullscreen = () => Promise.resolve();
       }
     </script>
+    <style>
+      /* pasek przeglądarki nie zasłania dołu klawiatury */
+      body.fs-mode .app-main-content { height: 100dvh !important; }
+    </style>
     <title>Mój Roland App - Zaawansowany Projekt</title>
     <link rel="manifest" href="manifest.webmanifest">
     <meta name="theme-color" content="#0d0d11">
