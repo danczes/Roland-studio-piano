@@ -3,11 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>
+      // tylko telefony: pokaż całą klawiaturę w pomniejszeniu
+      if (Math.min(screen.width, screen.height) < 600) {
+        document.querySelector('meta[name="viewport"]').content = 'width=1460';
+      }
+    </script>
     <title>Mój Roland App - Zaawansowany Projekt</title>
-    <link rel="stylesheet" href="style.css">
     <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d0d11">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+    <meta name="theme-color" content="#0d0d11">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
@@ -88,24 +94,24 @@
     </main>
 
     <section id="recordings-section">
-    <h3>📀 Nagrane Sesje</h3>
-    
-    <!-- Przyciski narzędziowe -->
-    <div class="session-tools">
-        <button id="btn-export-all" class="ctrl-btn export-btn" title="Pobierz wszystkie sesje jako plik JSON">
-            📥 Pobierz wszystkie
-        </button>
-        <button id="btn-import-sessions" class="ctrl-btn import-btn" title="Zaimportuj sesje z pliku JSON">
-            📤 Importuj
-        </button>
-        <input type="file" id="file-input" accept=".json" style="display:none">
-    </div>
-    
-    <!-- Lista nagrań -->
-    <ul id="recordings-list"></ul>
-</section>
+        <h3>📀 Nagrane Sesje</h3>
+
+        <!-- Przyciski narzędziowe -->
+        <div class="session-tools">
+            <button id="btn-export-all" class="ctrl-btn export-btn" title="Pobierz wszystkie sesje jako plik JSON">
+                📥 Pobierz wszystkie
+            </button>
+            <button id="btn-import-sessions" class="ctrl-btn import-btn" title="Zaimportuj sesje z pliku JSON">
+                📤 Importuj
+            </button>
+            <input type="file" id="file-input" accept=".json" style="display:none">
+        </div>
+
+        <!-- Lista nagrań -->
+        <ul id="recordings-list"></ul>
+    </section>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="supabase_client.js"></script>
+    <script src="supabase_client.js"></script>
     <script type="module" src="app.js"></script>
 </body>
 </html>
