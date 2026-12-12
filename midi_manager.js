@@ -1,7 +1,7 @@
 import { PianoSampler } from './piano_sampler.js';
 
 // porty, które telefon zgłasza sam, bez pianina
-const IGNORED_PORTS = /^\s*MS-\d+/i;
+const IGNORED_PORTS = /\bMS\W*[1-4]\b/i;
 const isRealPort = p => p.state === 'connected' && !IGNORED_PORTS.test(p.name || '');
 
 export class MidiManager {
@@ -120,7 +120,7 @@ export class MidiManager {
         const box = document.getElementById('status-indicator');
         if (box) {
             box.title = text;
-            box.onclick = () => alert(text); // na telefonie: stuknij lampkę
+            box.onclick = () => alert(`${text}\n(wersja 3)`); // na telefonie: stuknij lampkę
         }
     }
 }
